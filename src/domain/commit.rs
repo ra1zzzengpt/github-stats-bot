@@ -1,3 +1,21 @@
+/*
+ * Copyright (C) 2026 ra1zzzengpt
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #[derive(PartialEq, Default, Debug)]
 pub struct Commit {
     repository_name: String,
@@ -10,8 +28,24 @@ pub struct Commit {
 }
 
 impl Commit {
-    pub fn new(repository_name: String, sha: String, author: String, date: String, private: bool, url: String, message: String) -> Commit {
-        Commit{repository_name, sha, author, date, private, url, message}
+    pub fn new(
+        repository_name: String,
+        sha: String,
+        author: String,
+        date: String,
+        private: bool,
+        url: String,
+        message: String,
+    ) -> Commit {
+        Commit {
+            repository_name,
+            sha,
+            author,
+            date,
+            private,
+            url,
+            message,
+        }
     }
 
     pub fn set_repository_name(&mut self, repository_name: String) {
@@ -40,5 +74,20 @@ impl Commit {
 
     pub fn set_message(&mut self, message: String) {
         self.message = message;
+    }
+}
+
+impl std::fmt::Display for Commit {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let short_sha = self.sha.get(..7).unwrap_or(&self.sha);
+        write!(
+            f,
+            "{} ({})\n👤 Author: {}\n🕓 Date: {}",
+            self.repository_name, short_sha, self.author, self.date
+        )?;
+        match self.private {
+            true => write!(f, "\n🔒 [Private commit]"),
+            false => write!(f, "\n✉️ Message: {}\n🔗 URL: {}", self.message, self.url),
+        }
     }
 }

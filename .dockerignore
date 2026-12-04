@@ -1,0 +1,5 @@
+target/
+.gitignore
+.idea
+.github
+compose.yml
