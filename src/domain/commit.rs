@@ -79,7 +79,7 @@ impl Commit {
 
 impl std::fmt::Display for Commit {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let short_sha = self.sha.get(..7).unwrap_or(&self.sha);
+        let short_sha = self.sha.get(1..8).unwrap_or(&self.sha);
         write!(
             f,
             "{} ({})\n👤 Author: {}\n🕓 Date: {}",
