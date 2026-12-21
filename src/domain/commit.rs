@@ -78,16 +78,19 @@ impl Commit {
 }
 
 impl std::fmt::Display for Commit {
-    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        let short_sha = self.sha.get(1..8).unwrap_or(&self.sha);
-        write!(
-            f,
-            "{} ({})\n👤 Author: {}\n🕓 Date: {}",
-            self.repository_name, short_sha, self.author, self.date
-        )?;
-        match self.private {
-            true => write!(f, "\n🔒 [Private commit]"),
-            false => write!(f, "\n✉️ Message: {}\n🔗 URL: {}", self.message, self.url),
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let short_sha = self.sha.get(1..7).unwrap_or(&self.sha);
+        let badge = if self.private { "🔒" } else { "🌐" };
+
+        writeln!(f, "{badge} {} ({short_sha})", self.repository_name)?;
+        writeln!(f, "────────────────────────")?;
+        writeln!(f, "👤 {}", self.author)?;
+        writeln!(f, "🕓 {}", self.date)?;
+
+        if self.private {
+            write!(f, "\nPrivate commit")
+        } else {
+            write!(f, "\n💬 {}\n🔗 {}", self.message, self.url)
         }
     }
 }

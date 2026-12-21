@@ -92,7 +92,7 @@ async fn fetch_commits(github_token: String) -> Result<Vec<Commit>, Error> {
                 let response = get_json_response(
                     &client,
                     format!(
-                        "https://api.github.com/repos/{}/commits?per_page=30",
+                        "https://api.github.com/repos/{}/commits?per_page=50",
                         repository.name()
                     ),
                     github_token.clone(),
@@ -109,7 +109,7 @@ async fn fetch_commits(github_token: String) -> Result<Vec<Commit>, Error> {
                     c.set_private(repository.private());
                     if !repository.private() {
                         c.set_message(commit["commit"]["message"].as_str().unwrap().to_string());
-                        c.set_url(commit["commit"]["url"].as_str().unwrap().to_string());
+                        c.set_url(commit["html_url"].as_str().unwrap().to_string());
                     }
                     result.push(c);
                 }
@@ -118,10 +118,6 @@ async fn fetch_commits(github_token: String) -> Result<Vec<Commit>, Error> {
         Err(e) => return Err(e),
     }
     Ok(result)
-}
-
-fn pretty_commit_message(commit: &Commit) -> String {
-    format!("🔔 Fetched new commit: \n{}", commit)
 }
 
 pub async fn poll_github(bot: Bot, config: Config) -> () {
@@ -146,7 +142,7 @@ pub async fn poll_github(bot: Bot, config: Config) -> () {
                 }
                 for inform in need_to_inform {
                     if let Err(e) = bot
-                        .send_message(config.telegram_channel_id(), pretty_commit_message(inform))
+                        .send_message(config.telegram_channel_id(), inform.to_string())
                         .await
                     {
                         println!("{}", e);

@@ -24,15 +24,6 @@ use crate::domain::config::Config;
 use crate::github::poll_github;
 use crate::storage::load_config;
 use teloxide::prelude::*;
-use teloxide::utils::command::BotCommands;
-
-#[derive(Clone, BotCommands)]
-#[command(rename_rule = "lowercase")]
-enum Command {
-    Start,
-    Help,
-    //Stats
-}
 
 #[tokio::main]
 async fn main() {
@@ -52,15 +43,8 @@ async fn main() {
 
     let handler = dptree::entry()
         .branch(
-            Update::filter_message()
-                .branch(
-                    dptree::entry()
-                        .filter_command::<Command>()
-                        .endpoint(on_command),
-                )
-                .branch(dptree::endpoint(on_message)),
-        )
-        .branch(Update::filter_channel_post().endpoint(on_channel_post));
+            Update::filter_message().endpoint(on_message)
+        );
 
     Dispatcher::builder(bot, handler)
         .dependencies(dptree::deps![config])
@@ -72,61 +56,12 @@ async fn main() {
     let _ = worker.await;
 }
 
-async fn on_message(bot: Bot, message: Message) -> ResponseResult<()> {
-    match message.text() {
-        Some(text) => {
-            bot.send_message(
-                message.chat.id,
-                format!("Unknown command: {text}. Use /help for check available commands.")
-                    .as_str(),
-            )
-            .await?;
-        }
-        None => {
-            bot.send_message(
-                message.chat.id,
-                "Unknown message type. Use /help for check available commands.",
-            )
-            .await?;
-        }
-    }
-    respond(())
-}
-
-// async fn on_callback_query(bot: Bot, query: CallbackQuery) -> ResponseResult<()> {
-//     if let Some(text) = query.data {
-//         bot.answer_callback_query(query.id).await?;
-//         bot.send_message(query.from.id, text).await?;
-//     }
-//     respond(())
-// }
-
-async fn on_command(
-    bot: Bot,
-    message: Message,
-    command: Command,
-    config: Config,
-) -> ResponseResult<()> {
-    match command {
-        Command::Start => {
-            bot.send_message(
-                message.chat.id,
-                format!(
-                    "Hello, i'm commit fetcher for user {}. Now i can't do something more",
-                    config.github_nickname()
-                ),
-            )
-            .await?;
-        }
-        Command::Help => {
-            bot.send_message(message.chat.id, "Now you can use only /start and /help.")
-                .await?;
-        }
-    }
-    respond(())
-}
-
-async fn on_channel_post(message: Message) -> ResponseResult<()> {
-    println!("{}", message.chat.id);
+async fn on_message(bot: Bot, message: Message, config: Config) -> ResponseResult<()> {
+    bot.send_message(message.chat.id, format!(
+        "Hi, I'm a bot for spamming commits {}.\n\n \
+        I'm used by the developer {}, and all setup is done by directly editing the project configuration.\n\n \
+        The bot can't run commands.",
+        bot.get_my_name().await?.name,
+        config.github_nickname())).await?;
     respond(())
 }
